@@ -55,7 +55,7 @@ stops:
     photos:
       - { src: /photos/south-kyushu-2026/day01/20261127_132402.jpg, alt: 신궁 참배길의 나무 도리이 }
       - { src: /photos/south-kyushu-2026/day01/20261127_131947.jpg, alt: 신궁 숲 위로 펼쳐진 구름 }
-      - { src: /photos/south-kyushu-2026/day01/20261127_133529(0).jpg, alt: 숲속의 초가 민가 }
+      - { src: /photos/south-kyushu-2026/day01/20261127_133529.jpg, alt: 숲속의 초가 민가 }
       - { src: /photos/south-kyushu-2026/day01/20261127_140828.jpg, alt: 미야자키진구역 역명판 }
   - id: kagoshima-tram
     name: 가고시마 노면전차

@@ -58,7 +58,7 @@
 - 문구에 "톈산" 지명은 쓰지 않는다
 - `trips.local.json`(git 제외) = 여행별 로컬 설정: `{ "<slug>": { "source": 원본 사진 폴더, "zones": 프라이버시 구역 } }`. 파이프라인 스크립트는 `scripts/lib/trips.mjs`로 여행 폴더와 이 파일을 읽는다
 - 파이프라인 스크립트(`photos`, `tracks`, `photos:upload`)는 인자가 없으면 모든 여행, `-- --trip <slug>`면 그 여행만
-- 사진 선정은 dayXX.md의 `photos`/`cover`가 기준. 경로는 `/photos/<slug>/dayXX/<원본파일명>.jpg` (checkTrip이 확인). R2 키 = URL 경로에서 앞의 `/`만 뺀 것
+- 사진 선정은 dayXX.md의 `photos`/`cover`가 기준. 경로는 `/photos/<slug>/dayXX/<원본파일명>.jpg`, 파일 이름은 영문·숫자·`_-`만 — `20261127_133529(0).jpg` 같은 중복 사본은 `pnpm photos`가 건너뛰므로 괄호 없는 원본을 쓴다 (checkTrip이 확인). 운영 빌드는 `photos.json`에 없는(변환 안 된) 사진이 있으면 실패한다 — 개발 서버는 플레이스홀더. R2 키 = URL 경로에서 앞의 `/`만 뺀 것
 - `pnpm photos` → md에 적힌 사진만 원본에서 찾아 `public/photos/<slug>/dayXX/`에 `<이름>.jpg`(2400px, 라이트박스) + `<이름>-md.webp`(1200px, 카드)로 변환, EXIF 전부 제거
 - 변환된 사진은 git에 넣지 않는다 (`.gitignore`). 사진 크기는 여행 폴더의 `photos.json`(커밋됨)에 있어 사진 파일 없이도 빌드된다
 - 새 여행의 사진은 관리자 화면에서 파일로 올린다(변환·EXIF 제거·R2까지 한 번에, 파일 이름은 원본 이름에서 영문·숫자·`_-`만). 원본 폴더에서 md 경로로 고르는 방식(`pnpm photos`)은 기존 여행용

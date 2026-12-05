@@ -11,6 +11,8 @@ export type TripIssue = {
 };
 
 const DAY_MS = 86_400_000;
+/** /photos/<slug>/dayXX/ 뒤의 파일 이름 — scripts/import-photos.mjs의 정규식과 같은 규칙 */
+const PHOTO_NAME_RE = /^[\w-]+\.jpg$/;
 const pad2 = (n: number) => String(n).padStart(2, '0');
 const ymd = (d: Date) => d.toISOString().slice(0, 10);
 
@@ -19,7 +21,7 @@ const ymd = (d: Date) => d.toISOString().slice(0, 10);
  * - days[i].day = i + 1 (1일차부터 빠짐없이), 파일 이름은 dayXX
  * - date = start + (day - 1), end를 넘지 않음
  * - 장소 id는 여행 전체에서 겹치지 않음 (지도 스크립트가 id로 장소를 찾는다)
- * - /photos 사진은 /photos/<slug>/dayXX/ 아래 (pnpm photos·R2 키 규칙)
+ * - /photos 사진은 /photos/<slug>/dayXX/<영문·숫자·_->.jpg (pnpm photos·R2 키 규칙)
  * - heroDay가 있는 날이어야 하고, spotlight 국경 파일이 있어야 함
  */
 export function tripIssues(
@@ -51,7 +53,10 @@ export function tripIssues(
       ...d.stops.flatMap((s, si) => s.photos.map((p, pi): [TripIssue['path'], string] => [['stops', si, 'photos', pi, 'src'], p.src])),
     ];
     for (const [path, src] of photos) {
-      if (src?.startsWith('/photos/') && !src.startsWith(dir)) add(i, path, `사진 ${src}는 ${dir} 아래여야 합니다`);
+      if (!src?.startsWith('/photos/')) continue;
+      if (!src.startsWith(dir)) add(i, path, `사진 ${src}는 ${dir} 아래여야 합니다`);
+      // pnpm photos·관리자 업로드가 다루는 이름만 — 이 밖의 이름(괄호·공백 등)은 변환되지 않아 플레이스홀더로 남는다
+      else if (!PHOTO_NAME_RE.test(src.slice(dir.length))) add(i, path, `사진 파일 이름 '${src.slice(dir.length)}'은 영문·숫자·_- 와 .jpg만 쓸 수 있습니다`);
     }
     d.stops.forEach((s, si) => {
       const prev = stopIds.get(s.id);

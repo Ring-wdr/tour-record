@@ -68,6 +68,16 @@ export function checkTrip(trip: Trip) {
     trip.days.map((d) => ({ file: d.id.split('/')[1], data: d.data })),
     (name) => name in geoByName,
   );
+  // 운영 빌드: photos.json에 없는 사진(= pnpm photos가 변환하지 않은 사진)은 사이트에 플레이스홀더로 나간다 → 멈춘다.
+  // 개발 서버는 사진을 고르는 중일 수 있으므로 플레이스홀더로 둔다
+  if (import.meta.env.PROD) {
+    trip.days.forEach((d, i) => {
+      const srcs = [d.data.cover?.src, ...d.data.stops.flatMap((s) => s.photos.map((p) => p.src))];
+      for (const src of srcs)
+        if (src?.startsWith('/photos/') && !photoSizes[src])
+          issues.push({ where: i, path: [], message: `사진 ${src}가 photos.json에 없습니다 — pnpm photos -- --trip ${trip.slug}` });
+    });
+  }
   if (!issues.length) return;
   const lines = issues.map((x) => `${x.where === 'trip' ? 'trip.yaml' : `day${pad2(x.where + 1)}.md`}: ${x.message}`);
   const shown = lines.slice(0, 15);

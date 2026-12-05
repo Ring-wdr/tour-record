@@ -1,0 +1,20 @@
+# 여행 1개 = 이 폴더 하나. 폴더 이름이 URL slug (/trips/south-kyushu-2026/)
+#   trip.yaml      여행 정보 (이 파일)
+#   days/dayXX.md  하루 = frontmatter(장소·좌표·카메라·사진) + 본문(일기)
+#   photos.json    사진 크기 — pnpm photos가 생성
+#   tracks.json    날짜별 이동 경로 — pnpm tracks가 생성
+title: SOUTH KYUSHU
+subtitle: Eight Days Around Southern Kyushu
+subtitleKo: 기차와 버스로 돈 남규슈 7박 8일
+description: 야자수의 미야자키에서 활화산의 가고시마, 고원의 화구호와 신화의 협곡까지. 렌터카 없이 기차와 버스로 돈 남규슈 여행 기록 (2026.11.27 – 2026.12.04).
+country: Japan
+start: 2026-11-27
+end: 2026-12-04
+# 숙소 대신 공개하는 좌표 — 미야자키 시청 부근 시내 중심. 실제 숙소(가고시마·기리시마·미야자키·노베오카)는 trips.local.json zones에만
+base: [131.4239, 31.9077]
+heroDay: 7
+utcOffset: "+09:00"
+tracks:
+  bbox: [[129.9, 31.0], [131.9, 33.0]] # 남규슈 밖(인천·기내)은 버림
+  maxAltitude: 2000 # 기내 사진 대비 (가장 높은 사진이 시라토리산 능선, GPS 고도 약 1,370m)
+altitudeNote: 바닷가 동굴 속 신궁에서 해발 1,200m 에비노 고원의 화구호 능선까지. 가장 높이 올라간 곳은 시라토리산 북쪽 전망대였다.

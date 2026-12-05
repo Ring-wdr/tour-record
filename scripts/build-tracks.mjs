@@ -14,7 +14,7 @@
 // - trip.yaml tracks.dayStartHour: 현지 그 시각 전 사진은 전날로 친다 (자정 넘어 도착한 첫날 등)
 // - 프라이버시 구역: trips.local.json(git 제외)의 zones 반경 안의 점은 모두 버린다
 //   (숙소 위치가 경로 끝점으로 드러나지 않도록 — Strava의 privacy zone과 같은 방식)
-import { readdirSync, writeFileSync } from 'node:fs';
+import { readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import exifr from 'exifr';
 import { argVal, selectedSlugs, loadTrip } from './lib/trips.mjs';
@@ -74,8 +74,9 @@ for (const slug of selectedSlugs()) {
 
   const pts = [];
   for (const f of files) {
+    // 경로 대신 버퍼로 — exifr가 연 FileHandle을 닫지 않아 Node 26에서 ERR_INVALID_STATE로 죽는다
     const e = await exifr
-      .parse(join(SRC, f), {
+      .parse(readFileSync(join(SRC, f)), {
         gps: true,
         reviveValues: false,
         pick: ['DateTimeOriginal', 'OffsetTimeOriginal', 'GPSLatitude', 'GPSLongitude', 'GPSLatitudeRef', 'GPSLongitudeRef', 'GPSAltitude'],

@@ -1,4 +1,4 @@
-# 보안 헤더 — 정적 에셋 전부 (Worker가 서빙하는 /photos/*는 worker/index.ts에서)
+# 보안 헤더 — 정적 에셋 전부 (/photos/*는 _redirects가 사진 도메인으로 보낸다)
 /*
   X-Content-Type-Options: nosniff
   Referrer-Policy: strict-origin-when-cross-origin

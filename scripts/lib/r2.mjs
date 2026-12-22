@@ -1,5 +1,6 @@
 // public/photos/<slug>/의 변환본을 R2 버킷에 올린다 — pnpm photos:upload와 관리자 저장이 같이 쓴다.
-// R2 키 = URL 경로 (photos/<slug>/dayXX/...). 버킷 이름은 wrangler.jsonc의 PHOTOS 바인딩에서 읽는다.
+// R2 키 = URL 경로 (photos/<slug>/dayXX/...). 
+// 업로드는 아직 wrangler로 한다 — cf(1.3)의 `r2 objects put`에는 Cache-Control 옵션과 일괄 업로드가 없다.
 // 이미 올린 파일은 내용 해시를 .r2-uploaded.<버킷>[.dev].local.json(git 제외)에 기록해 두고 건너뛴다.
 import { readdirSync, readFileSync, writeFileSync, existsSync, statSync, mkdirSync } from 'node:fs';
 import { join, relative, sep } from 'node:path';
@@ -8,11 +9,7 @@ import { spawn } from 'node:child_process';
 
 const TYPES = { jpg: 'image/jpeg', webp: 'image/webp' };
 
-export function bucketName(root = '.') {
-  // jsonc: 줄 주석만 지우고 파싱 (문자열 안의 "//"는 URL뿐이라 "://"는 건너뛴다)
-  const wrangler = JSON.parse(readFileSync(join(root, 'wrangler.jsonc'), 'utf8').replace(/(?<!:)\/\/.*$/gm, ''));
-  return wrangler.r2_buckets.find((b) => b.binding === 'PHOTOS').bucket_name;
-}
+const BUCKET = 'tour-record-photos';
 
 const walk = (d) =>
   existsSync(d) ? readdirSync(d).flatMap((f) => (statSync(join(d, f)).isDirectory() ? walk(join(d, f)) : [join(d, f)])) : [];
@@ -39,7 +36,7 @@ function wrangler(args, root, log) {
  * @returns {Promise<{ bucket: string, total: number, uploaded: number }>}
  */
 export async function uploadPhotos({ slugs, local = false, root = '.', log = console.log }) {
-  const bucket = bucketName(root);
+  const bucket = BUCKET;
   const state = join(root, `.r2-uploaded.${bucket}${local ? '.dev' : ''}.local.json`);
   const publicDir = join(root, 'public');
   const files = slugs.flatMap((slug) => walk(join(publicDir, 'photos', slug))).filter((f) => /\.(jpg|webp)$/i.test(f));

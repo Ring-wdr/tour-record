@@ -1,0 +1,2 @@
+# 이미 공유된 옛 사진 주소 → 사진 도메인 (src/lib/site.ts PHOTO_ORIGIN과 같게)
+/photos/* https://photos.tour-record.page/photos/:splat 301

@@ -62,7 +62,7 @@ pnpm dev          # http://localhost:4321
 
 사진·경로 명령은 모든 여행을 처리하고, `-- --trip <slug>`를 붙이면 그 여행만 처리한다. 원본 사진 폴더와 숙소 프라이버시 구역은 git에서 제외된 `trips.local.json`에 여행별로 적는다.
 | `pnpm cf:preview` | 빌드 후 Cloudflare 런타임으로 로컬 확인 |
-| `pnpm cf:deploy` | 빌드 후 [Cloudflare CLI(`cf`)](https://developers.cloudflare.com/cf/)로 배포 (처음 한 번 `pnpm exec cf auth login`) |
+| `pnpm cf:deploy` | 빌드 후 [Cloudflare CLI(`cf`)](https://developers.cloudflare.com/cf/)로 배포 (처음 한 번 `pnpm exec cf auth login` — `photos:upload`도 같은 로그인을 쓴다) |
 | `pnpm check` | 타입 검사 (astro check) |
 
 `pnpm deploy`는 pnpm 내장 명령과 겹치므로 `cf:deploy`를 쓴다.

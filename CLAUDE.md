@@ -8,7 +8,8 @@
 - Astro 7 (정적 빌드, `output: 'static'`). 여행 페이지는 `src/pages/trips/[slug]/index.astro` 하나가 `getStaticPaths`로 여행마다 생성. 여행 추가 = 재빌드·재배포
 - MapLibre GL 6 + OpenFreeMap `dark` 스타일 (키 없음) + AWS terrarium DEM (3D 지형/음영)
 - PhotoSwipe 5 (라이트박스), sharp (빌드 시 사진 크기 측정)
-- 배포: Cloudflare Workers Static Assets (`wrangler.jsonc`) + R2(`tour-record-photos`, 키 = URL 경로). 사진은 R2 버킷의 커스텀 도메인 `https://photos.tour-record.page`에서 CDN 캐시로 나간다(Worker를 거치지 않아 Worker 요청 한도와 무관, 정적 에셋 요청도 무료·무제한). 페이지의 사진 주소 = `src/lib/site.ts` `PHOTO_ORIGIN` + 콘텐츠 경로(`resolvePhoto`의 `display`·`full`, `ogImage`) — 개발 서버는 `PHOTO_ORIGIN`이 빈 문자열이라 `public/photos`. `worker/index.ts`는 옛 사진 주소(`<사이트>/photos/*`)를 사진 도메인으로 301만 한다. 사진은 `public/.assetsignore`로 정적 에셋에서 제외. `pnpm cf:preview`(로컬 확인) → `pnpm cf:deploy`. `pnpm deploy`는 pnpm 내장 명령과 겹치므로 쓰지 않는다
+- 배포: Cloudflare Workers Static Assets (`cloudflare.config.ts`, Worker 코드 없음) + R2(`tour-record-photos`, 키 = URL 경로). 사진은 R2 버킷의 커스텀 도메인 `https://photos.tour-record.page`에서 CDN 캐시로 나간다(정적 에셋 요청도 무료·무제한). 페이지의 사진 주소 = `src/lib/site.ts` `PHOTO_ORIGIN` + 콘텐츠 경로(`resolvePhoto`의 `display`·`full`, `ogImage`) — 개발 서버는 `PHOTO_ORIGIN`이 빈 문자열이라 `public/photos`. `public/_redirects`가 옛 사진 주소(`<사이트>/photos/*`)를 사진 도메인으로 301 보낸다. 사진은 `public/.assetsignore`로 정적 에셋에서 제외. `pnpm cf:preview`(로컬 확인) → `pnpm cf:deploy`. `pnpm deploy`는 pnpm 내장 명령과 겹치므로 쓰지 않는다
+- Cloudflare CLI: 배포는 `cf`(`cf deploy dist`, 로그인 `pnpm exec cf auth login` — wrangler 로그인과 별개). `wrangler`는 두 곳에만 남아 있다: R2 일괄 업로드(`scripts/lib/r2.mjs` — cf 1.3의 `r2 objects put`에 Cache-Control·일괄 업로드가 없음)와 `cf:preview`(`cf dev`는 Astro를 감지해 `astro dev`를 띄울 뿐이라 `_redirects`·`_headers`를 확인할 수 없음. `--assets` 방식이라 404는 본문이 비어 보인다). cf가 지원하면 wrangler를 뺀다. Worker 코드(entrypoint)를 다시 넣으면 `cf deploy dist`를 쓸 수 없다
 - 관리자 화면 `/admin`(목록), `/admin/new`(새 여행 만들기): **`astro dev`에서만 존재.** `integrations/admin`이 dev일 때만 라우트를 주입하고 API는 Vite 미들웨어라 운영 빌드에 없다. 빌드 후 `dist/admin`·`dist/api`가 있으면 빌드 실패
 - 패키지 매니저: pnpm. 타입 검사: `pnpm check` (astro check — TypeScript 6 고정, 7은 아직 미지원)
 
@@ -78,8 +79,8 @@
 ## 운영 메모
 - 개발 서버가 이미 떠 있을 때(다른 세션) 하나 더 띄우려면 `.claude/launch.json`의 `dev-4322`(`astro dev --ignore-lock`)
 - `driveKm`은 사진 GPS 직선거리 × 1.25 추정치
-- 배포 주소: https://tour-record.page (Cloudflare Registrar, `wrangler.jsonc` `routes`의 커스텀 도메인). https://tour-record.akswnd55.workers.dev 도 계속 열려 있다(og:url은 `site` 기준이라 새 주소). 주소를 바꾸면 `astro.config.mjs`의 `site`를 교체
-- 사진 도메인은 CDN이 30일 캐시한다(R2 객체의 `Cache-Control`). 같은 파일 이름으로 사진을 바꿨으면 업로드 뒤 Cloudflare 대시보드 → tour-record.page 영역 → 캐시 퍼지(URL: `https://photos.tour-record.page/photos/...`). 도메인을 바꾸면 `src/lib/site.ts`·`worker/index.ts`의 PHOTO_ORIGIN을 같이
+- 배포 주소: https://tour-record.page (Cloudflare Registrar, `cloudflare.config.ts`의 `domains`). https://tour-record.akswnd55.workers.dev 도 계속 열려 있다(og:url은 `site` 기준이라 새 주소). 주소를 바꾸면 `astro.config.mjs`의 `site`를 교체
+- 사진 도메인은 CDN이 30일 캐시한다(R2 객체의 `Cache-Control`). 같은 파일 이름으로 사진을 바꿨으면 업로드 뒤 Cloudflare 대시보드 → tour-record.page 영역 → 캐시 퍼지(URL: `https://photos.tour-record.page/photos/...`). 도메인을 바꾸면 `src/lib/site.ts`의 PHOTO_ORIGIN과 `public/_redirects`를 같이
 
 ## 남은 일
 - 관리자: 기존 여행 수정, "발행" 버튼(deploy), 사진 GPS로 이동 경로(tracks.json)까지 만들기

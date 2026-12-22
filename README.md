@@ -34,7 +34,8 @@ src/schemas/trip.ts             콘텐츠 스키마 (zod)
 src/components/                 Hero, Stats, DayChapter, AltitudeLine, DayRail, Outro, Photo
 src/scripts/story.ts            스크롤 ↔ 지도 연동 (IntersectionObserver)
 src/data/geo/                   국경선 (Natural Earth)
-worker/index.ts                 옛 사진 주소 /photos/* 를 사진 도메인으로 301
+cloudflare.config.ts            배포 설정 (이름·도메인·404)
+public/_redirects               옛 사진 주소 /photos/* 를 사진 도메인으로 301
 scripts/                        사진 변환·업로드, 경로 생성, MapLibre 워커 복사
 ```
 
@@ -61,7 +62,7 @@ pnpm dev          # http://localhost:4321
 
 사진·경로 명령은 모든 여행을 처리하고, `-- --trip <slug>`를 붙이면 그 여행만 처리한다. 원본 사진 폴더와 숙소 프라이버시 구역은 git에서 제외된 `trips.local.json`에 여행별로 적는다.
 | `pnpm cf:preview` | 빌드 후 Cloudflare 런타임으로 로컬 확인 |
-| `pnpm cf:deploy` | 빌드 후 Cloudflare에 배포 |
+| `pnpm cf:deploy` | 빌드 후 [Cloudflare CLI(`cf`)](https://developers.cloudflare.com/cf/)로 배포 (처음 한 번 `pnpm exec cf auth login`) |
 | `pnpm check` | 타입 검사 (astro check) |
 
 `pnpm deploy`는 pnpm 내장 명령과 겹치므로 `cf:deploy`를 쓴다.

@@ -13,8 +13,8 @@
     "astro": "astro",
     "photos": "node scripts/import-photos.mjs",
     "tracks": "node scripts/build-tracks.mjs",
-    "cf:preview": "pnpm build && wrangler dev",
-    "cf:deploy": "pnpm build && wrangler deploy",
+    "cf:preview": "pnpm build && wrangler dev --assets dist --compatibility-date 2026-09-01",
+    "cf:deploy": "pnpm build && cf deploy dist",
     "photos:upload": "node scripts/upload-photos.mjs",
     "check": "astro check"
   },
@@ -27,6 +27,7 @@
   "devDependencies": {
     "@astrojs/check": "^0.9.10",
     "@types/node": "^26.6.3",
+    "cf": "^1.3.0",
     "exifr": "^7.1.3",
     "typescript": "^6.0.3",
     "wrangler": "^4.137.0",
